@@ -70,13 +70,13 @@ namespace HLTStudio
 
 			try
 			{
-				ProcMain.WriteLog("CodexBatch-CLO.開始");
+				ProcMain.WriteLog("CodexBatch.開始");
 
 				const int ITERATION_MAX = 30;
 
 				for (int iteration = 1; iteration <= ITERATION_MAX; iteration++)
 				{
-					ProcMain.WriteLog($"CodexBatch-CLO.繰り返し処理開始 ( {iteration} 回目 / 最大 {ITERATION_MAX} 回 )");
+					ProcMain.WriteLog($"CodexBatch.繰り返し処理開始 ( {iteration} 回目 / 最大 {ITERATION_MAX} 回 )");
 
 					{
 						CodexService service = new CodexService();
@@ -91,14 +91,14 @@ namespace HLTStudio
 						OperationServer.TryPerform(service);
 					}
 
-					ProcMain.WriteLog("CodexBatch-CLO.繰り返し処理終了");
+					ProcMain.WriteLog("CodexBatch.繰り返し処理終了");
 				}
 
-				ProcMain.WriteLog("CodexBatch-CLO.正常終了");
+				ProcMain.WriteLog("CodexBatch.正常終了");
 			}
 			catch (Exception ex)
 			{
-				ProcMain.WriteLog("CodexBatch-CLO.中止またはエラー終了");
+				ProcMain.WriteLog("CodexBatch.中止またはエラー終了");
 				ProcMain.WriteLog(ex);
 			}
 		}

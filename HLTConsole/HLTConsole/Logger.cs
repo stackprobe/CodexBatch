@@ -16,8 +16,7 @@ namespace HLTStudio
 
 		public static void Initialize()
 		{
-			if (!Directory.Exists(Consts.LOG_DIR))
-				throw new Exception("no LOG_DIR");
+			SCommon.CreateDir(Consts.LOG_DIR);
 
 			if (
 				File.Exists(LOG_FILE_MAIN) &&

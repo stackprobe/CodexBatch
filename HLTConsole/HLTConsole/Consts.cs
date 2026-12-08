@@ -10,12 +10,12 @@ namespace HLTStudio
 		/// <summary>
 		/// ログ出力先
 		/// </summary>
-		public const string LOG_DIR = @"C:\home\CodexBatchCLO_Log";
+		public const string LOG_DIR = @"C:\temp\CodexBatch_Log";
 
 		/// <summary>
 		/// ログファイル名
 		/// </summary>
-		public const string LOG_FILE_NAME = "CodexBatchCLO.log";
+		public const string LOG_FILE_NAME = "CodexBatch.log";
 
 		/// <summary>
 		/// ログファイルの最大サイズ(単位：バイト)

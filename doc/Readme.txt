@@ -1,6 +1,6 @@
-=============
-CodexBatchCLO
-=============
+==========
+CodexBatch
+==========
 
 
 自分用 Codex 自動タスク実行
@@ -9,7 +9,7 @@ CodexBatchCLO
 ----
 コマンド
 
-CodexBatchCLO.exe
+CodexBatch.exe
 
 ※オプション無し
 
@@ -19,7 +19,7 @@ CodexBatchCLO.exe
 
 ログ出力先
 
-C:\home\CodexBatchCLO_Log
+C:\temp\CodexBatch_Log
 
-※ログ出力先は存在するディレクトリでなければならない。
+※要変更？
 

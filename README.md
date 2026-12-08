@@ -1,39 +1,32 @@
 ﻿# CodexBatch
 
-Codex に何度も頼む作業を、1本のスクリプトにまとめられます。CodexBatch は、OpenAI の Codex CLI を使った繰り返し作業を自動化する Windows 向けツールです。
+CodexBatch は、Codex に繰り返し頼む作業を自動実行する、自分用の Windows バッチです。プロンプトと処理手順は C# のオペレーションに直接書きます。タスクの追加や指示の変更は、ソリューション内のコードを編集して再ビルドするだけです。プロンプト用のファイルや独自のスクリプト書式を管理する手間がありません。
 
-複数の資料に同じ指示を出す、入力ファイルがあるときだけ処理する、調査の続きを同じセッションで要約する。こうした手順を、普段スクリプトを書く感覚でテキストファイルに記述できます。Codex への指示は自然な文章で書き、繰り返しや条件分岐は `foreach` や `if` で組み立てます。
+## 実行の流れ
 
-編集はいつものテキストエディターで。実行はターミナルから、スクリプトのパスを渡すだけです。同じ作業をもう一度行うときも、同じコマンドで実行できます。
+タスク スケジューラなど、外部の仕組みから数分ごとに実行ファイルを引数なしで起動する想定です。CodexBatch 自体は起動された分の処理を終えると終了します。
 
-## たとえば、都市ごとの紹介文を作る
+1. Codex CLI から利用枠を取得します。取得できた各枠について、次のリセットまでの時間に応じた下限を残量が下回っていないか確認します。
+2. 利用枠に余裕があれば、登録済みのオペレーションからランダムに1件を選んで実行します。
+3. この処理を1回の起動につき最大30回繰り返します。利用枠が基準を下回った場合や、実行できるオペレーションがない場合、処理中にエラーが発生した場合は、その回の実行を打ち切ります。
 
-CodexBatch のスクリプト書式 **AiScript** では、`<` と `>` の間に Codex への指示を書きます。この例では、`${city}` に東京、大阪が順に入り、都市ごとに指示を実行します。
+## オペレーションを追加する
 
-```text
-foreach city : "東京", "大阪"
-{
-    <
-        ${city} の名物を1つ挙げ、1文で紹介してください。
-    >
-}
-```
+1. [`Operation_Test.cs`](HLTConsole/HLTConsole/Operations/Operation_Test.cs) を参考に、`Operations` フォルダに C# クラスを追加します。プロンプトや、ファイルの確認・条件分岐などの処理をクラスに書きます。
+2. [`OperationServer.cs`](HLTConsole/HLTConsole/OperationServer.cs) の `GetOperations()` に、追加したオペレーションの呼び出しを登録します。初期状態では登録が空です。試しに動かす場合は、`Operation_Test` のコメントアウトされた登録を1件有効にします。
+3. `Release | x86` で再ビルドします。
 
-都市名の一覧をテキストファイルから読ませることもできます。回数が決まっている作業には `for`、ファイルの有無に応じた処理には `if` を使えます。やり取りを引き継いで次の指示を出したいときは、まとめたい処理を `session` ブロックに入れます。
+[`Test0001.cs`](HLTConsole/HLTConsole/Tests/Test0001.cs) の `Test01()` に、Codex に指示を送る最小限のサンプルがあります。`CodexService.Execute(...)` は単発で指示を送り、`CodexService.Session` を `using` で開くと、複数の指示を同じチャットに送れます。サンプルでは「現在地を聞かれたら東京と答えて」と伝え、続けて「ここは何処ですか？」と尋ねています。
 
-## はじめて使う
+## ビルドと実行
 
 1. Windows に .NET Framework 4.8 と Codex CLI の Windows 版を用意し、Codex CLI の認証を済ませます。CodexBatch は `PATH` とユーザー用の npm フォルダから `codex.exe` を探します。
-2. ソースからビルドする場合は、Visual Studio 2022 と .NET Framework 4.8 のターゲティングパックを用意します。[HLTConsole.sln](HLTConsole/HLTConsole.sln) を開き、構成を `Release`、プラットフォームを `x86` にしてビルドします。
-3. 上の例をリポジトリのルートに `example.txt` として保存します。文字コードは UTF-8（BOM 付き）または CP932（Windows の Shift_JIS）を使います。リポジトリのルートから PowerShell で次を実行します。
+2. Visual Studio 2022 と .NET Framework 4.8 のターゲティングパックを用意し、[`HLTConsole.sln`](HLTConsole/HLTConsole.sln) を開きます。オペレーションを登録してから、`Release | x86` でビルドします。
+3. ログ出力先の `C:\temp\CodexBatch_Log` を作成します。Codex の既定の作業フォルダは `C:\temp` です。オペレーションから指示を送る際は、別の既存フォルダも指定できます。
+4. リポジトリのルートから、ビルドした実行ファイルを引数なしで起動します。
 
    ```powershell
-   .\HLTConsole\HLTConsole\bin\Release\HLTConsole.exe .\example.txt
+   .\HLTConsole\HLTConsole\bin\Release\HLTConsole.exe
    ```
 
-Codex の応答はコンソールに表示されます。Codex の作業フォルダと AiScript 内の相対パスの基準は、どちらもスクリプトを保存したフォルダです。
-
-## 書式とサンプル
-
-- [AiScript 書式仕様書](spec/Script_Syntax.md) で、構文の詳細と組み合わせ例を確認できます。
-- [サンプルスクリプト](doc/Sample/AllFeatures.txt) で、繰り返しや条件分岐、セッション共有の例を確認できます。このサンプルを実行すると、`C:\temp\CodexBatchTest` の中身が削除され、フォルダが作り直されます。
+実行状況、Codex に送ったプロンプト、Codex の応答は、コンソールと `C:\temp\CodexBatch_Log\CodexBatch.log` に出力されます。
